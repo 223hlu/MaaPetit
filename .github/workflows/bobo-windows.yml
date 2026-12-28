@@ -1,0 +1,40 @@
+name: BoBo portable Windows x64
+on:
+  push:
+    branches: [bobo-windows]
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: client/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+      - run: rustup show
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: client/src-tauri
+          cache-on-failure: true
+      - name: Build BoBo desktop and daemon
+        env:
+          CARGO_INCREMENTAL: '0'
+        run: ./scripts/build.ps1 -Action Build
+      - name: Package portable application
+        run: uv run --no-project python scripts/release.py package --installer skip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: BoBo-Windows-x64
+          path: artifacts/*-win-x86_64.zip
+          compression-level: 0
+          if-no-files-found: error
