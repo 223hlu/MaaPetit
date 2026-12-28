@@ -649,7 +649,7 @@ mod platform {
     }
 
     fn pipe_name_wide(dir_hash: &str) -> Vec<u16> {
-        encode_wide(format!(r"\\.\pipe\MaaPetit-SI-{dir_hash}"))
+        encode_wide(format!(r"\\.\pipe\BoBo-SI-{dir_hash}"))
     }
 
     fn current_user_sid_string() -> Option<String> {
@@ -1248,7 +1248,7 @@ mod platform {
     }
 
     fn sock_path_fits(base: &Path, dir_hash: &str) -> bool {
-        base.join(format!("mp-{dir_hash}.sock"))
+        base.join(format!("bobo-{dir_hash}.sock"))
             .as_os_str()
             .len()
             <= MAX_SOCK_PATH_BYTES
@@ -1277,8 +1277,8 @@ mod platform {
     pub(super) fn lock_and_sock_paths(dir_hash: &str) -> Result<(PathBuf, PathBuf), String> {
         let base = runtime_dir(dir_hash)?;
         Ok((
-            base.join(format!("mp-{dir_hash}.lock")),
-            base.join(format!("mp-{dir_hash}.sock")),
+            base.join(format!("bobo-{dir_hash}.lock")),
+            base.join(format!("bobo-{dir_hash}.sock")),
         ))
     }
 

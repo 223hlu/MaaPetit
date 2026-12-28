@@ -1,3 +1,4 @@
+import { APP_NAME, appTitle } from '@/utils/appTitle';
 import { IntegrityBanner } from '@/components/shell/IntegrityNotice';
 import { lazy, Suspense } from 'react';
 import { ShellProvider } from '@/components/shell/ShellContext';
@@ -118,23 +119,14 @@ function App() {
     />
   );
 
-  // 计算显示标题（根据 ProjectInterface V2 协议）
+  // 计算显示标题
   const getDisplayTitle = () => {
-    if (!projectInterface) return { title: 'MXU', subtitle: 'MaaFramework 下一代通用 GUI' };
+    if (!projectInterface) return { title: APP_NAME, subtitle: 'MaaFramework 下一代通用 GUI' };
 
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
 
-    // 优先使用 title 字段（支持国际化），否则使用 name + version
-    // 注意：协议规定 title 默认为 name + version，不是 label + version
-    let title: string;
-    if (projectInterface.title) {
-      title = resolveI18nText(projectInterface.title, translations);
-    } else {
-      const version = projectInterface.version;
-      title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
-    }
-
+    const title = appTitle(projectInterface.version);
     // 副标题：使用 description（支持国际化）或默认
     const subtitle = projectInterface.description
       ? resolveI18nText(projectInterface.description, translations)

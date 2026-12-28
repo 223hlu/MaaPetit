@@ -1,3 +1,4 @@
+import { APP_NAME, appTitle } from '@/utils/appTitle';
 import { useEffect } from 'react';
 import { resolveI18nText } from '@/services';
 import { loadIconAsDataUrl } from '@/services/contentResolver';
@@ -11,32 +12,20 @@ const log = loggers.app;
 
 export function useWindowChromeSync(bindings: AppBindings) {
   const { basePath, projectInterface, interfaceTranslations, language, t } = bindings;
-  // 设置窗口标题（根据 ProjectInterface V2 协议）
+  // 设置窗口标题
   useEffect(() => {
     if (!projectInterface) return;
 
-    const langKey = getInterfaceLangKey(language);
-    const translations = interfaceTranslations[langKey];
-
-    // 优先使用 title 字段（支持国际化），否则使用 name + version
-    // 注意：协议规定 title 默认为 name + version，不是 label + version
-    let title: string;
-    if (projectInterface.title) {
-      title = resolveI18nText(projectInterface.title, translations);
-    } else {
-      const version = projectInterface.version;
-      title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
-    }
-
+    const title = appTitle(projectInterface.version);
     setWindowTitle(title);
 
-    // 同时更新托盘 tooltip（只显示项目名称）
+    // 同时更新托盘 tooltip（只显示应用名称）
     if (isTauri()) {
-      invoke('update_tray_tooltip', { tooltip: projectInterface.name }).catch((err) => {
+      invoke('update_tray_tooltip', { tooltip: APP_NAME }).catch((err) => {
         log.warn('设置托盘 tooltip 失败:', err);
       });
     }
-  }, [projectInterface, language, interfaceTranslations]);
+  }, [projectInterface]);
 
   // 同步托盘右键菜单文案到当前语言
   useEffect(() => {
@@ -52,7 +41,7 @@ export function useWindowChromeSync(bindings: AppBindings) {
     });
   }, [language, t]);
 
-  // 设置窗口图标（根据 ProjectInterface V2 协议）
+  // 设置窗口图标
   useEffect(() => {
     if (!projectInterface?.icon) return;
 
